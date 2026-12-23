@@ -19,7 +19,7 @@
 	legacy="$(tmux -V | grep -E 'tmux (1\.|2\.[0-6])')"
 
 	# Read user options.
-	for opt in createauto default dmenu easymode enforce navigate navigator prefix project remap shiftnum smartsplits; do
+	for opt in workspacetoggle createauto default dmenu easymode enforce navigate navigator prefix project remap shiftnum smartsplits; do
 		export "$opt"="$(tmux show-option -gv @tilish-"$opt" 2>/dev/null)"
 	done
 
@@ -67,13 +67,20 @@
 		else
 			newwincmd="new-window -t :""$2"
 		fi
+
 		# Bind keys to switch to a workspace. The workspace is created if it
-		# doesn't exist, and if we're already there we go back to the last one.
-		#
+		# doesn't exist.
+		# If workspacetoggle is set on, If we're already there we go
+		# back to the last one.
+		if [ "${workspacetoggle}" = "on" ]; then
+			last_window='last-window'
+		else
+			last_window=''
+		fi
 		tmux $bind "$1" \
 			if-shell '[ "$(tmux display -p "#I")" != "'"$2"'" ]' \
 			"if-shell 'tmux select-window -t :$2' '' '$newwincmd'" \
-			"last-window"
+			"${last_window}"
 	}
 
 	bind_move() {
@@ -280,7 +287,7 @@
 		fi
 	elif [ "${smartsplits:-}" = "on" ]; then
 		# If `@tilish-smartsplits` is nonzero, integrate Alt + hjkl with `smart-splits.nvim`.
-		# This assumes that your Vim/Neovim is setup to use Alt + hjkl bindings as well.	
+		# This assumes that your Vim/Neovim is setup to use Alt + hjkl bindings as well.
 		tmux $bind "${mod}${h}" if -F "#{@pane-is-vim}" 'send M-h'  'select-pane -L'
 		tmux $bind "${mod}${j}" if -F "#{@pane-is-vim}" 'send M-j'  'select-pane -D'
 		tmux $bind "${mod}${k}" if -F "#{@pane-is-vim}" 'send M-k'  'select-pane -U'

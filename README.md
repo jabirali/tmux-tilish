@@ -151,6 +151,13 @@ that this configuration does not change the move pane to workspace command
 <kbd>Alt</kbd> + <kbd>Shift</kbd> + <kbd>0</kbd>-<kbd>9</kbd>, which will
 create a new workspace.
 
+Another available option is `@tilish-workspacetoggle` enabled like so:
+
+    set -g @tilish-workspacetoggle 'on'
+
+When set to on, <kbd>Alt</kbd> + <kbd>0</kbd>-<kbd>9</kbd> will enable workspace
+if it is not the current workspace, otherwise it will go back to the previous workspace.
+
 These keybindings can be changed by using a configuration setting `@tilish-remap`,
 which is somewhat similar to `vim`'s `nnoremap` command. The way it works is
 that you specify which keys you want to remap in the following format. For instance,
